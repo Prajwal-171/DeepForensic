@@ -1,24 +1,28 @@
-# Python & Virtual Environment
-.venv/
-venv/
-ENV/
-env/
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
+venv/
+.venv/
+env/
 
-# IDE & Editor files
-.vscode/
-.idea/
-*.swp
-*.swo
+# Secrets
+.env
+.env.*
+!.env.example
 
-# OS System Files
+# Dataset and training files
+datasets/
+data/
+checkpoints/
+*.ckpt
+*.h5
+
+# Temporary files
+*.log
 .DS_Store
 Thumbs.db
-ehthumbs.db
 
-# Temporary Uploads & Analysis Artifacts
+# Project Uploads & Results
 uploads/*
 !uploads/.gitkeep
 results/*
@@ -28,6 +32,6 @@ reports/*
 drive_extracted/
 drive_dataset.zip
 
-# SQLite Database
+# Database
 *.db
 *.sqlite3
