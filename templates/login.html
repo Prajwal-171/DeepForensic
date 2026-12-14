@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepForensic AI — Digital Forensic System</title>
+<link rel="stylesheet" href="/static/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page">
+
+<!-- Screen 1: Splash Screen overlay -->
+<div id="splashScreen" class="splash-screen">
+  <div class="shield-logo-large">
+    <img src="/static/logo.png" alt="DeepForensic AI Logo">
+  </div>
+  <h1>DeepForensic <span class="accent-text">AI</span></h1>
+  <p class="subtitle">AI-ASSISTED DIGITAL FORENSIC SYSTEM</p>
+  <div class="spinner-ring"></div>
+  <span class="loading-text">Initializing Forensic Engine...</span>
+</div>
+
+<!-- Main Auth Container (Screens 2 & 3) -->
+<div class="auth-card hidden" id="authContainer">
+  <div class="shield-logo">
+    <img src="/static/logo.png" class="logo-img-sm" alt="Logo">
+    <div class="brand-text">
+      <h2>DeepForensic <span class="accent-text">AI</span></h2>
+      <span>AI-ASSISTED DIGITAL FORENSIC SYSTEM</span>
+    </div>
+  </div>
+
+  <!-- Screen 2: Login Form -->
+  <form id="loginForm" class="auth-form">
+    <h3>Welcome Back</h3>
+    <p class="form-desc">Sign in to continue your investigations</p>
+
+    <div class="input-group">
+      <span class="input-icon">👤</span>
+      <input type="text" id="loginUsername" placeholder="Email or Username" required>
+    </div>
+
+    <div class="input-group">
+      <span class="input-icon">🔒</span>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <span class="eye-toggle" id="toggleLoginPwd">👁️</span>
+    </div>
+
+    <div class="form-footer-link">
+      <a href="#" id="forgotPwdLink">Forgot Password?</a>
+    </div>
+
+    <button type="submit" class="gradient-btn">Login</button>
+
+    <p class="switch-auth">Don't have an account? <a href="#" id="toSignup">Sign Up</a></p>
+  </form>
+
+  <!-- Screen 3: Sign Up Form -->
+  <form id="signupForm" class="auth-form hidden">
+    <h3>Create Account</h3>
+    <p class="form-desc">Join DeepForensic AI</p>
+
+    <div class="input-group">
+      <span class="input-icon">👤</span>
+      <input type="text" id="regFullName" placeholder="Full Name" required>
+    </div>
+
+    <div class="input-group">
+      <span class="input-icon">✉️</span>
+      <input type="email" id="regEmail" placeholder="Email" required>
+    </div>
+
+    <div class="input-group">
+      <span class="input-icon">🔒</span>
+      <input type="password" id="regPassword" placeholder="Password" required>
+      <span class="eye-toggle" id="toggleRegPwd">👁️</span>
+    </div>
+
+    <div class="input-group">
+      <span class="input-icon">🔑</span>
+      <input type="password" id="regConfirmPassword" placeholder="Confirm Password" required>
+    </div>
+
+    <div class="input-group select-group">
+      <span class="input-icon">💼</span>
+      <select id="regRole">
+        <option value="Investigator">Investigator</option>
+        <option value="Forensic Analyst">Forensic Analyst</option>
+        <option value="Researcher">Researcher</option>
+        <option value="Student">Student</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <span class="input-icon">📝</span>
+      <input type="text" id="regPurpose" placeholder="Investigation Purpose" required>
+    </div>
+
+    <button type="submit" class="gradient-btn">Sign Up</button>
+
+    <p class="switch-auth">Already have an account? <a href="#" id="toLogin">Login</a></p>
+  </form>
+
+  <div id="authAlert" class="auth-alert"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// Splash Screen Timer (Screen 1 transition)
+setTimeout(() => {
+  $("splashScreen").classList.add("fade-out");
+  setTimeout(() => {
+    $("splashScreen").style.display = "none";
+    $("authContainer").classList.remove("hidden");
+  }, 400);
+}, 1200);
+
+// Switch between Login and Signup
+$("toSignup").onclick = (e) => {
+  e.preventDefault();
+  $("loginForm").classList.add("hidden");
+  $("signupForm").classList.remove("hidden");
+  $("authAlert").textContent = "";
+};
+
+$("toLogin").onclick = (e) => {
+  e.preventDefault();
+  $("signupForm").classList.add("hidden");
+  $("loginForm").classList.remove("hidden");
+  $("authAlert").textContent = "";
+};
+
+// Password visibility toggles
+$("toggleLoginPwd").onclick = () => {
+  const p = $("loginPassword");
+  p.type = p.type === "password" ? "text" : "password";
+};
+
+$("toggleRegPwd").onclick = () => {
+  const p = $("regPassword");
+  p.type = p.type === "password" ? "text" : "password";
+};
+
+// Handle Login
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("authAlert").textContent = "Signing in...";
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username_or_email: $("loginUsername").value,
+        password: $("loginPassword").value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Invalid login credentials");
+
+    localStorage.setItem("token", data.access_token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+    window.location.href = "/dashboard";
+  } catch (err) {
+    $("authAlert").textContent = "❌ " + err.message;
+  }
+};
+
+// Handle Sign Up
+$("signupForm").onsubmit = async (e) => {
+  e.preventDefault();
+  if ($("regPassword").value !== $("regConfirmPassword").value) {
+    $("authAlert").textContent = "❌ Passwords do not match!";
+    return;
+  }
+
+  $("authAlert").textContent = "Creating account...";
+  try {
+    const res = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        full_name: $("regFullName").value,
+        username: $("regEmail").value.split("@")[0],
+        email: $("regEmail").value,
+        password: $("regPassword").value,
+        requested_role: $("regRole").value,
+        purpose: $("regPurpose").value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Registration failed");
+
+    localStorage.setItem("token", data.access_token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+    window.location.href = "/dashboard";
+  } catch (err) {
+    $("authAlert").textContent = "❌ " + err.message;
+  }
+};
+</script>
+</body>
+</html>

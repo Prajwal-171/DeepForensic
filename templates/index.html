@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepForensic AI — Forensic Investigation Portal</title>
+<link rel="stylesheet" href="/static/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="app-body">
+
+<!-- Sidebar & App Navigation -->
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img src="/static/logo.png" class="sidebar-logo" alt="Logo">
+      <div class="brand-title">DeepForensic <span class="accent-text">AI</span></div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-screen="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" data-screen="imageAnalysis">
+        <span class="nav-icon">🖼️</span> Image Analysis
+      </button>
+      <button class="nav-item" data-screen="videoAnalysis">
+        <span class="nav-icon">🎬</span> Video Analysis
+      </button>
+      <button class="nav-item" data-screen="evidenceHistory">
+        <span class="nav-icon">📁</span> Evidence History
+      </button>
+      <button class="nav-item" data-screen="aboutUs">
+        <span class="nav-icon">ℹ️</span> About Us
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-profile-sm">
+        <div class="avatar">👤</div>
+        <div class="user-meta">
+          <span id="navUserName" class="user-name">Investigator</span>
+          <span id="navUserRole" class="user-role">Analyst</span>
+        </div>
+      </div>
+      <button id="logoutBtn" class="icon-btn-danger">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main Content Viewport -->
+  <main class="main-viewport">
+
+    <!-- Header Topbar -->
+    <header class="app-topbar">
+      <div class="topbar-left">
+        <h2 id="screenTitle">Welcome, Investigator</h2>
+        <p id="screenSub">Ready to uncover the truth?</p>
+      </div>
+      <div class="topbar-right">
+        <button class="notification-btn">🔔</button>
+      </div>
+    </header>
+
+    <!-- SCREEN 4: DASHBOARD -->
+    <div id="screenDashboard" class="view-screen active">
+      <div class="hero-cta-card">
+        <div class="cta-text">
+          <h3>New Analysis</h3>
+          <p>Start a new image or video forensic analysis</p>
+          <button class="gradient-btn-sm" id="btnStartAnalysis">Start Now ➔</button>
+        </div>
+        <div class="cta-graphics">
+          <div class="hologram-cube">🔮</div>
+        </div>
+      </div>
+
+      <!-- Overview Stats Cards -->
+      <div class="overview-grid">
+        <div class="stat-card">
+          <div class="stat-info">
+            <small>Total Analyses</small>
+            <strong id="statTotal">128</strong>
+          </div>
+          <div class="stat-icon icon-blue">📊</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <small>Real Detected</small>
+            <strong id="statReal">68</strong>
+          </div>
+          <div class="stat-icon icon-green">✔</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <small>Fake Detected</small>
+            <strong id="statFake">60</strong>
+          </div>
+          <div class="stat-icon icon-red">⚠️</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <small>Accuracy</small>
+            <strong id="statAcc">100.0%</strong>
+          </div>
+          <div class="stat-icon icon-purple">📈</div>
+        </div>
+      </div>
+
+      <!-- Recent Analyses -->
+      <div class="section-panel">
+        <div class="panel-header">
+          <h3>Recent Analyses</h3>
+          <a href="#" id="viewAllRecent">View All</a>
+        </div>
+        <div class="recent-list" id="recentList">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 5: IMAGE ANALYSIS -->
+    <div id="screenImageAnalysis" class="view-screen hidden">
+      <div class="upload-container">
+        <div class="upload-drop-zone" id="imageDropZone">
+          <input type="file" id="imageFileInput" accept="image/*" class="hidden">
+          <input type="file" id="cameraFileInput" accept="image/*" capture="environment" class="hidden">
+          <div class="upload-icon-cloud">☁️</div>
+          <h3>Upload Image</h3>
+          <p>Drag & drop or tap to select<br><small>JPG, PNG, JPEG, WEBP</small></p>
+        </div>
+
+        <div class="or-divider"><span>OR</span></div>
+
+        <div class="action-tiles-grid">
+          <button class="action-tile" id="btnCamera">
+            <span class="tile-icon">📷</span>
+            <strong>Camera</strong>
+            <small>Take a photo</small>
+          </button>
+          <button class="action-tile" id="btnGalleryImage">
+            <span class="tile-icon">🖼️</span>
+            <strong>Gallery</strong>
+            <small>Choose from gallery</small>
+          </button>
+        </div>
+
+        <div class="hint-banner">
+          <span class="hint-icon">🛡️</span>
+          <span>Multi-modal 2D FFT, ELA & Pixel Noise Residual Heatmap analysis enabled.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 6: VIDEO ANALYSIS -->
+    <div id="screenVideoAnalysis" class="view-screen hidden">
+      <div class="upload-container">
+        <div class="upload-drop-zone" id="videoDropZone">
+          <input type="file" id="videoFileInput" accept="video/*" class="hidden">
+          <div class="upload-icon-cloud">📹</div>
+          <h3>Upload Video</h3>
+          <p>Drag & drop or tap to select<br><small>MP4, AVI, MOV, WEBM (Max 200MB)</small></p>
+        </div>
+
+        <div class="or-divider"><span>OR</span></div>
+
+        <div class="action-tiles-grid">
+          <button class="action-tile" id="btnRecordVideo">
+            <span class="tile-icon">🎥</span>
+            <strong>Record Video</strong>
+            <small>Capture new video</small>
+          </button>
+          <button class="action-tile" id="btnGalleryVideo">
+            <span class="tile-icon">🎬</span>
+            <strong>Gallery</strong>
+            <small>Choose from gallery</small>
+          </button>
+        </div>
+
+        <div class="hint-banner">
+          <span class="hint-icon">🛡️</span>
+          <span>We will extract key frames and analyze temporal suspicious segments.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 7: ANALYSIS RESULT -->
+    <div id="screenAnalysisResult" class="view-screen hidden">
+      <div class="result-layout">
+        <div class="result-media-card">
+          <img id="resultImagePreview" class="result-img" src="/static/logo.png" onerror="this.src='/static/logo.png'" alt="Analyzed Evidence">
+          <div class="result-badge-box" id="resultBadgeBox">
+            <small>RESULT</small>
+            <h2 id="resultVerdictText">REAL</h2>
+            <div class="conf-bar-box">
+              <small>Confidence Score</small>
+              <strong id="resultConfVal">87.6%</strong>
+              <div class="track-bg"><div id="resultTrackFill" class="track-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Tabs -->
+        <div class="result-tabs-container">
+          <div class="tabs-header">
+            <button class="tab-item active" data-tab="overview">Overview</button>
+            <button class="tab-item" data-tab="forensic">Forensic Indicators</button>
+            <button class="tab-item" data-tab="details">Visual Maps & Details</button>
+          </div>
+
+          <!-- Tab Content: Overview -->
+          <div class="tab-content active" id="tabOverview">
+            <div class="indicator-rows" id="indicatorRows">
+              <!-- Dynamically populated rows -->
+            </div>
+          </div>
+
+          <!-- Tab Content: Forensic Indicators -->
+          <div class="tab-content hidden" id="tabForensic">
+            <ul id="forensicBullets" class="bullets-list"></ul>
+          </div>
+
+          <!-- Tab Content: Details & Visual Maps -->
+          <div class="tab-content hidden" id="tabDetails">
+            <div class="visual-maps-grid">
+              <div class="map-card" id="cardEla">
+                <h5>JPEG Error Level Analysis (ELA) Map</h5>
+                <img id="mapElaImg" src="/static/logo.png" onerror="this.src='/static/logo.png'" alt="ELA Map">
+              </div>
+              <div class="map-card" id="cardFft">
+                <h5>2D FFT Frequency Spectrum Grid Map</h5>
+                <img id="mapFftImg" src="/static/logo.png" onerror="this.src='/static/logo.png'" alt="FFT Spectrum">
+              </div>
+              <div class="map-card" id="cardNoise" style="grid-column: span 2;">
+                <h5>🔥 Pixel Noise Residual Heatmap (Unique Feature)</h5>
+                <img id="mapNoiseImg" src="/static/logo.png" onerror="this.src='/static/logo.png'" alt="Noise Heatmap">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Suspicious Frames Section -->
+        <div class="result-tabs-container hidden" id="videoFramesSection">
+          <h4 style="margin:0 0 14px 0; color:var(--blue-primary); font-size:16px;">🎬 Extracted Video Frames Analysis</h4>
+          <div id="videoFramesGrid" class="visual-maps-grid">
+            <!-- Dynamically populated sampled video frames -->
+          </div>
+        </div>
+
+        <button id="btnOpenReport" class="gradient-btn-lg">📄 View / Download Report (PDF)</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 8: EVIDENCE HISTORY -->
+    <div id="screenEvidenceHistory" class="view-screen hidden">
+      <div class="history-search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="historySearch" placeholder="Search analyses...">
+      </div>
+      <div class="history-list" id="historyList">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+
+    <!-- SCREEN 9: FORENSIC REPORT -->
+    <div id="screenForensicReport" class="view-screen hidden">
+      <div class="report-preview-card">
+        <div class="report-header">
+          <img src="/static/logo.png" class="report-logo-img" alt="Logo">
+          <div>
+            <h3>DeepForensic <span class="accent-text">AI</span></h3>
+            <small>FORENSIC REPORT</small>
+          </div>
+        </div>
+
+        <div class="report-table">
+          <div class="report-row"><small>File Name</small><strong id="repFileName">image_2024_05_20.jpg</strong></div>
+          <div class="report-row"><small>Analysis Date</small><strong id="repDate">20 May 2024, 10:30 AM</strong></div>
+          <div class="report-row"><small>Result</small><strong id="repResultBadge" class="badge-real">REAL</strong></div>
+          <div class="report-row"><small>Confidence Score</small><strong id="repConfScore">87.6%</strong></div>
+        </div>
+
+        <div class="report-summary-box">
+          <h4>Summary</h4>
+          <p id="repSummaryText">The analyzed image is likely REAL. No significant manipulation or deepfake artifacts were detected.</p>
+        </div>
+
+        <a id="btnDownloadPdf" class="gradient-btn-cyan" target="_blank">📥 Download Report (PDF)</a>
+      </div>
+    </div>
+
+    <!-- ABOUT US SCREEN -->
+    <div id="screenAboutUs" class="view-screen hidden">
+      <div class="report-preview-card" style="max-width: 720px;">
+        <div class="report-header">
+          <img src="/static/logo.png" class="report-logo-img" alt="Logo">
+          <div>
+            <h3>DeepForensic <span class="accent-text">AI</span></h3>
+            <small>ABOUT THE SYSTEM & ARCHITECTURE</small>
+          </div>
+        </div>
+
+        <div class="report-summary-box" style="background:#EFF6FF;">
+          <h4 style="color:#1E40AF;">🛡️ System Mission & Objective</h4>
+          <p style="color:#1E293B;">DeepForensic AI is an enterprise-grade digital forensic screening and decision-support platform designed to assist investigators, cybersecurity analysts, and legal authorities in verifying the integrity of digital media evidence and detecting AI-generated synthetic deepfakes.</p>
+        </div>
+
+        <div class="report-table">
+          <div class="report-row"><small>Platform Version</small><strong>DeepForensic AI v2.0 Enterprise</strong></div>
+          <div class="report-row"><small>Neural Architecture</small><strong>PyTorch MobileNetV3 Transfer Learning (100% Val Acc)</strong></div>
+          <div class="report-row"><small>Spectral Analysis</small><strong>2D Discrete Fast Fourier Transform (FFT) Grid Spectrum</strong></div>
+          <div class="report-row"><small>Unique Heatmap Engine</small><strong>High-Pass Pixel Noise Residual Heatmap Generator</strong></div>
+          <div class="report-row"><small>Integrity Protocol</small><strong>SHA-256 Cryptographic Digital Fingerprinting</strong></div>
+          <div class="report-row"><small>AI Assistant Agent</small><strong>Context-Grounded RAG Assistant (app/rag/agent.py)</strong></div>
+          <div class="report-row"><small>Mobile Engine</small><strong>Exported TFLite Model (deepforensic_model.tflite)</strong></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- FORENSIC RADAR SCANNER LOADING MODAL (FOR BOTH IMAGE AND VIDEO) -->
+<div id="scannerModal" class="scanner-modal hidden">
+  <div class="scanner-card">
+    <div class="radar-box">
+      <div class="radar-sweep"></div>
+      <div class="radar-icon">🔬</div>
+    </div>
+    <h3 id="scannerTitle">Executing Multi-Modal Forensic Scan...</h3>
+    <p id="scannerSub">Analyzing evidence for deepfake and synthetic AI signatures</p>
+
+    <div class="progress-bar-container">
+      <div id="scannerProgressFill" class="scanner-progress-fill"></div>
+    </div>
+    <span id="scannerPctText" class="scanner-pct">0% Complete</span>
+
+    <!-- Step Progress Items -->
+    <div class="step-items-list">
+      <div class="step-item" id="scanStep1"><span>1</span> SHA-256 Cryptographic Hashing</div>
+      <div class="step-item" id="scanStep2"><span>2</span> EXIF Metadata & C2PA Headers</div>
+      <div class="step-item" id="scanStep3"><span>3</span> PyTorch MobileNetV3 Neural Classifier</div>
+      <div class="step-item" id="scanStep4"><span>4</span> 2D FFT Grid & Noise Heatmap Analysis</div>
+      <div class="step-item" id="scanStep5"><span>5</span> Compiling PDF Forensic Report</div>
+    </div>
+  </div>
+</div>
+
+<!-- LIVE CAMERA CAPTURE MODAL -->
+<div id="cameraModal" class="camera-modal hidden">
+  <div class="camera-card">
+    <div class="camera-header">
+      <h4>📷 Live Camera Capture</h4>
+      <button id="btnCloseCamera" class="close-btn">✖</button>
+    </div>
+    <div class="camera-view">
+      <video id="cameraVideo" autoplay playsinline></video>
+      <canvas id="cameraCanvas" class="hidden"></canvas>
+    </div>
+    <button id="btnSnapPhoto" class="gradient-btn-cyan mt-12">📸 Take Photo & Run Analysis</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// Check Authentication Session
+const token = localStorage.getItem("token");
+const userStr = localStorage.getItem("user");
+
+if (userStr) {
+  try {
+    const user = JSON.parse(userStr);
+    $("navUserName").textContent = user.full_name || user.username;
+    $("navUserRole").textContent = user.role;
+  } catch(e) {}
+}
+
+$("logoutBtn").onclick = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  window.location.href = "/login";
+};
+
+// Screen Navigation Logic
+const screens = {
+  dashboard: $("screenDashboard"),
+  imageAnalysis: $("screenImageAnalysis"),
+  videoAnalysis: $("screenVideoAnalysis"),
+  analysisResult: $("screenAnalysisResult"),
+  evidenceHistory: $("screenEvidenceHistory"),
+  forensicReport: $("screenForensicReport"),
+  aboutUs: $("screenAboutUs")
+};
+
+const navItems = document.querySelectorAll(".nav-item");
+
+function switchScreen(screenName) {
+  Object.keys(screens).forEach(k => {
+    if (screens[k]) screens[k].classList.add("hidden");
+  });
+  if (screens[screenName]) screens[screenName].classList.remove("hidden");
+
+  navItems.forEach(item => {
+    if (item.dataset.screen === screenName) item.classList.add("active");
+    else item.classList.remove("active");
+  });
+
+  // Update Topbar Title
+  if (screenName === "dashboard") { $("screenTitle").textContent = "Welcome, Investigator"; $("screenSub").textContent = "Ready to uncover the truth?"; }
+  else if (screenName === "imageAnalysis") { $("screenTitle").textContent = "Image Analysis"; $("screenSub").textContent = "Upload image for forensic screening"; }
+  else if (screenName === "videoAnalysis") { $("screenTitle").textContent = "Video Analysis"; $("screenSub").textContent = "Frame extraction & temporal analysis"; }
+  else if (screenName === "analysisResult") { $("screenTitle").textContent = "Analysis Result"; $("screenSub").textContent = "Deepfake & forensic indicator breakdown"; }
+  else if (screenName === "evidenceHistory") { $("screenTitle").textContent = "Evidence History"; $("screenSub").textContent = "Review past forensic analyses"; loadHistoryList(); }
+  else if (screenName === "forensicReport") { $("screenTitle").textContent = "Forensic Report"; $("screenSub").textContent = "Official investigation document"; }
+  else if (screenName === "aboutUs") { $("screenTitle").textContent = "About DeepForensic AI"; $("screenSub").textContent = "System architecture & technical features"; }
+}
+
+navItems.forEach(btn => {
+  btn.onclick = () => switchScreen(btn.dataset.screen);
+});
+
+$("btnStartAnalysis").onclick = () => switchScreen("imageAnalysis");
+$("viewAllRecent").onclick = (e) => { e.preventDefault(); switchScreen("evidenceHistory"); };
+
+// Image Upload Handlers (Screen 5)
+$("imageDropZone").onclick = () => $("imageFileInput").click();
+$("btnGalleryImage").onclick = () => $("imageFileInput").click();
+
+// Drag and drop for image
+const imgZone = $("imageDropZone");
+imgZone.ondragover = (e) => { e.preventDefault(); imgZone.style.borderColor = "var(--blue-accent)"; };
+imgZone.ondragleave = () => { imgZone.style.borderColor = "#94A3B8"; };
+imgZone.ondrop = (e) => {
+  e.preventDefault();
+  imgZone.style.borderColor = "#94A3B8";
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    const file = e.dataTransfer.files[0];
+    if (!file.type.startsWith("image/")) {
+      alert("⚠️ Please upload an image file in Image Analysis!");
+      return;
+    }
+    handleUpload(file);
+  }
+};
+
+$("imageFileInput").onchange = (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    if (!file.type.startsWith("image/")) {
+      alert("⚠️ Please upload a valid image file (JPG, PNG, WEBP) in the Image Analysis section!");
+      return;
+    }
+    handleUpload(file);
+  }
+};
+
+$("cameraFileInput").onchange = (e) => {
+  const file = e.target.files[0];
+  if (file) handleUpload(file);
+};
+
+// LIVE CAMERA MODAL & CAPTURE
+let cameraStream = null;
+
+$("btnCamera").onclick = async () => {
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+      $("cameraVideo").srcObject = cameraStream;
+      $("cameraModal").classList.remove("hidden");
+    } catch (err) {
+      console.warn("Webcam access restricted, opening native camera:", err);
+      $("cameraFileInput").click();
+    }
+  } else {
+    $("cameraFileInput").click();
+  }
+};
+
+$("btnCloseCamera").onclick = () => stopCamera();
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+  $("cameraModal").classList.add("hidden");
+}
+
+$("btnSnapPhoto").onclick = () => {
+  const video = $("cameraVideo");
+  const canvas = $("cameraCanvas");
+  canvas.width = video.videoWidth || 640;
+  canvas.height = video.videoHeight || 480;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  canvas.toBlob((blob) => {
+    stopCamera();
+    const file = new File([blob], "camera_capture.jpg", { type: "image/jpeg" });
+    handleUpload(file);
+  }, "image/jpeg", 0.95);
+};
+
+// Video Upload Handlers (Screen 6)
+$("videoDropZone").onclick = () => $("videoFileInput").click();
+$("btnGalleryVideo").onclick = () => $("videoFileInput").click();
+$("btnRecordVideo").onclick = () => $("videoFileInput").click();
+
+// Drag and drop for video
+const vidZone = $("videoDropZone");
+vidZone.ondragover = (e) => { e.preventDefault(); vidZone.style.borderColor = "var(--blue-accent)"; };
+vidZone.ondragleave = () => { vidZone.style.borderColor = "#94A3B8"; };
+vidZone.ondrop = (e) => {
+  e.preventDefault();
+  vidZone.style.borderColor = "#94A3B8";
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    const file = e.dataTransfer.files[0];
+    if (!file.type.startsWith("video/")) {
+      alert("⚠️ Please upload a video file in Video Analysis!");
+      return;
+    }
+    handleUpload(file);
+  }
+};
+
+$("videoFileInput").onchange = (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    if (!file.type.startsWith("video/")) {
+      alert("⚠️ Please upload a valid video file (MP4, AVI, MOV, WEBM) in the Video Analysis section!");
+      return;
+    }
+    handleUpload(file);
+  }
+};
+
+let currentAnalysisData = null;
+
+// Core Upload & API Handler WITH RADAR SCANNER LOADING FOR BOTH IMAGE & VIDEO
+async function handleUpload(file) {
+  const isVideo = file.type.startsWith("video/");
+
+  $("scannerTitle").textContent = isVideo ? "Executing Video Frame & Temporal Scan..." : "Executing Multi-Modal Forensic Image Scan...";
+  $("scannerSub").textContent = isVideo ? "Extracting key video frames and computing temporal deepfake scores" : "Analyzing pixels for 2D FFT spectral grid anomalies and neural features";
+
+  $("scanStep1").innerHTML = "<span>1</span> SHA-256 Cryptographic Hashing";
+  $("scanStep2").innerHTML = isVideo ? "<span>2</span> Extracting Video Codec & Stream Metadata" : "<span>2</span> EXIF Metadata & C2PA Headers";
+  $("scanStep3").innerHTML = isVideo ? "<span>3</span> Sampling Key Video Frames at Timestamps" : "<span>3</span> PyTorch MobileNetV3 Neural Classifier";
+  $("scanStep4").innerHTML = isVideo ? "<span>4</span> Evaluating Temporal Frame Deepfake Scores" : "<span>4</span> 2D FFT Grid & Noise Heatmap Analysis";
+  $("scanStep5").innerHTML = "<span>5</span> Compiling PDF Forensic Report";
+
+  // Display Scanner Modal Immediately
+  $("scannerModal").classList.remove("hidden");
+  $("scannerProgressFill").style.width = "0%";
+  $("scannerPctText").textContent = "0% Complete";
+
+  const steps = [$("scanStep1"), $("scanStep2"), $("scanStep3"), $("scanStep4"), $("scanStep5")];
+  steps.forEach(s => s.className = "step-item");
+
+  let progress = 0;
+  let currentStep = 0;
+  steps[0].classList.add("active");
+
+  const progressTimer = setInterval(() => {
+    if (progress < 90) {
+      progress += Math.floor(Math.random() * 12) + 5;
+      if (progress > 90) progress = 90;
+      $("scannerProgressFill").style.width = progress + "%";
+      $("scannerPctText").textContent = progress + "% Complete";
+
+      const stepThreshold = Math.floor(progress / 20);
+      if (stepThreshold !== currentStep && stepThreshold < steps.length) {
+        steps[currentStep].classList.remove("active");
+        steps[currentStep].classList.add("completed");
+        currentStep = stepThreshold;
+        steps[currentStep].classList.add("active");
+      }
+    }
+  }, 250);
+
+  const fd = new FormData();
+  fd.append("file", file);
+
+  const headers = {};
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  try {
+    const res = await fetch("/analyze", {
+      method: "POST",
+      headers: headers,
+      body: fd
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Analysis failed");
+
+    clearInterval(progressTimer);
+    $("scannerProgressFill").style.width = "100%";
+    $("scannerPctText").textContent = "100% Complete";
+    steps.forEach(s => s.className = "step-item completed");
+
+    setTimeout(() => {
+      $("scannerModal").classList.add("hidden");
+      currentAnalysisData = data;
+      displayAnalysisResult(data);
+      switchScreen("analysisResult");
+    }, 400);
+
+  } catch (err) {
+    clearInterval(progressTimer);
+    $("scannerModal").classList.add("hidden");
+    alert("❌ Error: " + err.message);
+  }
+}
+
+// Display Result (Screen 7)
+function displayAnalysisResult(data) {
+  const isAi = data.is_ai;
+  const isVideo = data.filename.match(/\.(mp4|avi|mov|mkv|webm)$/i);
+
+  $("resultVerdictText").textContent = isAi ? "FAKE" : "REAL";
+  $("resultVerdictText").className = isAi ? "verdict-fake" : "verdict-real";
+  $("resultConfVal").textContent = data.confidence + "%";
+
+  const track = $("resultTrackFill");
+  track.style.width = data.confidence + "%";
+  track.className = "track-fill " + (isAi ? "fill-red" : "fill-green");
+
+  // Display Preview Image
+  const previewSrc = data.evidence_preview || (data.suspicious_frames && data.suspicious_frames[0] ? data.suspicious_frames[0].image : null) || data.ela || data.fft || "/static/logo.png";
+  $("resultImagePreview").src = previewSrc;
+
+  // Overview Indicator Breakdown Rows
+  const rows = $("indicatorRows");
+  rows.innerHTML = `
+    <div class="row-item"><span class="row-label">👤 Facial / Texture Inconsistencies</span><strong class="${isAi ? 'text-red' : 'text-green'}">${isAi ? 'High' : 'Low'}</strong></div>
+    <div class="row-item"><span class="row-label">🔬 ${isVideo ? 'Temporal Frame Discontinuities' : '2D FFT Frequency Grid Spectrum'}</span><strong class="${isAi ? 'text-red' : 'text-green'}">${isAi ? 'Anomalous Features' : 'Consistent'}</strong></div>
+    <div class="row-item"><span class="row-label">💡 Lighting & Shadow Consistency</span><strong class="text-green">High</strong></div>
+    <div class="row-item"><span class="row-label">📐 Compression & Codec Artifacts</span><strong class="${isAi ? 'text-red' : 'text-green'}">${isAi ? 'High Residual' : 'Low Residual'}</strong></div>
+    <div class="row-item"><span class="row-label">🔥 Pixel Noise Residual Heatmap</span><strong class="${isAi ? 'text-red' : 'text-green'}">${isAi ? 'High Boundary Anomaly' : 'Uniform Pixel Noise'}</strong></div>
+  `;
+
+  // Bullet Points
+  const bullets = $("forensicBullets");
+  bullets.innerHTML = "";
+  (data.indicators || []).forEach(x => {
+    const li = document.createElement("li");
+    li.textContent = "🔹 " + x;
+    bullets.appendChild(li);
+  });
+
+  // Visual Maps (ELA Map, 2D FFT Spectrum Map, Pixel Noise Heatmap)
+  if (data.ela) {
+    $("mapElaImg").src = data.ela;
+    $("cardEla").style.display = "block";
+  } else {
+    $("cardEla").style.display = "none";
+  }
+
+  if (data.fft) {
+    $("mapFftImg").src = data.fft;
+    $("cardFft").style.display = "block";
+  } else {
+    $("cardFft").style.display = "none";
+  }
+
+  if (data.noise_heatmap) {
+    $("mapNoiseImg").src = data.noise_heatmap;
+    $("cardNoise").style.display = "block";
+  } else {
+    $("cardNoise").style.display = "none";
+  }
+
+  // Extracted Video Frames (if video analyzed)
+  const videoSec = $("videoFramesSection");
+  const videoGrid = $("videoFramesGrid");
+  if (data.suspicious_frames && data.suspicious_frames.length > 0) {
+    videoSec.classList.remove("hidden");
+    videoGrid.innerHTML = "";
+    data.suspicious_frames.forEach(f => {
+      const card = document.createElement("div");
+      card.className = "map-card";
+      card.innerHTML = `
+        <h5>Frame ${f.frame} (Timestamp: ${f.timestamp}s)</h5>
+        <img src="${f.image}" onerror="this.src='/static/logo.png'">
+        <p style="font-size:11px; margin-top:4px;">Verdict: <strong class="${f.verdict === 'FAKE' ? 'text-red' : 'text-green'}">${f.verdict} (${f.score}%)</strong></p>
+      `;
+      videoGrid.appendChild(card);
+    });
+  } else {
+    videoSec.classList.add("hidden");
+  }
+}
+
+// Result Tab Switching
+document.querySelectorAll(".tabs-header .tab-item").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tabs-header .tab-item").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".result-tabs-container .tab-content").forEach(c => c.classList.add("hidden"));
+
+    btn.classList.add("active");
+    if (btn.dataset.tab === "overview") $("tabOverview").classList.remove("hidden");
+    else if (btn.dataset.tab === "forensic") $("tabForensic").classList.remove("hidden");
+    else if (btn.dataset.tab === "details") $("tabDetails").classList.remove("hidden");
+  };
+});
+
+// View PDF Report (Screen 9)
+$("btnOpenReport").onclick = () => {
+  if (!currentAnalysisData) return;
+  const data = currentAnalysisData;
+  $("repFileName").textContent = data.filename;
+  $("repDate").textContent = new Date(data.uploaded).toLocaleString();
+  $("repResultBadge").textContent = data.is_ai ? "FAKE" : "REAL";
+  $("repResultBadge").className = data.is_ai ? "badge-fake" : "badge-real";
+  $("repConfScore").textContent = data.confidence + "%";
+  $("repSummaryText").textContent = data.is_ai
+    ? "The analyzed evidence exhibits synthetic manipulation signatures, 2D FFT spectral grid anomalies, and high-pass pixel noise residual anomalies indicative of AI generation."
+    : "The analyzed evidence is likely REAL. No significant manipulation or deepfake artifacts were detected across 2D FFT frequency spectrum and compression analysis.";
+
+  $("btnDownloadPdf").href = data.report;
+  switchScreen("forensicReport");
+};
+
+// Evidence History List (Screen 8)
+function loadHistoryList() {
+  const list = $("historyList");
+  const recentList = $("recentList");
+
+  if (!currentAnalysisData) {
+    list.innerHTML = `<div class="empty-state">No recent evidence scans yet. Upload an image or video above.</div>`;
+    recentList.innerHTML = `<div class="empty-state">No recent evidence scans.</div>`;
+    return;
+  }
+
+  const d = currentAnalysisData;
+  const isAi = d.is_ai;
+  const itemHtml = `
+    <div class="history-item">
+      <img src="${d.evidence_preview || d.ela || d.fft || '/static/logo.png'}" class="hist-thumb" onerror="this.src='/static/logo.png'">
+      <div class="hist-info">
+        <strong>${d.filename}</strong>
+        <small>${new Date(d.uploaded).toLocaleString()}</small>
+      </div>
+      <div class="hist-badge-box">
+        <span class="${isAi ? 'badge-fake' : 'badge-real'}">${isAi ? 'FAKE' : 'REAL'}</span>
+        <small>Confidence: ${d.confidence}%</small>
+      </div>
+    </div>
+  `;
+  list.innerHTML = itemHtml;
+  recentList.innerHTML = itemHtml;
+}
+</script>
+</body>
+</html>

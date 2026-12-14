@@ -1,0 +1,33 @@
+# Python & Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS System Files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Temporary Uploads & Analysis Artifacts
+uploads/*
+!uploads/.gitkeep
+results/*
+!results/.gitkeep
+reports/*
+!reports/.gitkeep
+drive_extracted/
+drive_dataset.zip
+
+# SQLite Database
+*.db
+*.sqlite3
