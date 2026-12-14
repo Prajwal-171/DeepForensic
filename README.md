@@ -10,6 +10,14 @@
 
 ---
 
+## 👥 Authors & Contributors
+
+- **Prajwal** ([@Prajwal-171](https://github.com/Prajwal-171)) — Lead AI Engineer & Core Backend Developer
+- **Nithin Gowda** ([@nithingowda-create](https://github.com/nithingowda-create)) — AI Systems & Forensic Research Contributor
+- **Nithilaksha** ([@nithilakshaise24-stack](https://github.com/nithilakshaise24-stack)) — Full-Stack Forensic Portal Developer
+
+---
+
 ## 🌟 Key Features
 
 1. **🧠 PyTorch MobileNetV3 Neural Classifier**:
@@ -85,8 +93,8 @@ DeepForensic_Ready_Project/
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/DeepForensic_AI.git
-cd DeepForensic_AI
+git clone https://github.com/Prajwal-171/DeepForensic.git
+cd DeepForensic
 
 # Create virtual environment
 python -m venv .venv
