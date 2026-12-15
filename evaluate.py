@@ -19,6 +19,7 @@ from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_sc
 import numpy as np
 
 from app.ai.inference import AIImageClassifier, MODEL_PATH
+from train import ForensicDataset
 
 def evaluate():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -38,7 +39,7 @@ def evaluate():
         print(f"[!] Validation directory not found at {val_dir}")
         return
 
-    val_dataset = datasets.ImageFolder(val_dir, transform=val_transforms)
+    val_dataset = ForensicDataset(val_dir, transform=val_transforms)
     val_loader = DataLoader(val_dataset, batch_size=16, shuffle=False)
 
     model = AIImageClassifier().to(device)
@@ -57,7 +58,7 @@ def evaluate():
         for inputs, labels in val_loader:
             inputs = inputs.to(device)
             outputs = model(inputs)
-            # outputs: sigmoid probability (0 = ai, 1 = real)
+            # outputs: sigmoid probability (0 = real, 1 = ai/deepfake)
             preds = (outputs >= 0.5).cpu().numpy().flatten()
             y_pred.extend(preds)
             y_true.extend(labels.numpy().flatten())
@@ -78,9 +79,10 @@ def evaluate():
     print(f"  • F1-Score         : {f1:.2f}%")
 
     print("\n--- CONFUSION MATRIX ---")
-    print("               Predicted AI   Predicted Real")
-    print(f"Actual AI     :    {cm[0][0]:<10}    {cm[0][1]:<10}")
-    print(f"Actual Real   :    {cm[1][0]:<10}    {cm[1][1]:<10}")
+    print("               Predicted Real   Predicted AI")
+    print(f"Actual Real   :    {cm[0][0]:<12}    {cm[0][1]:<12}")
+    if len(cm) > 1:
+        print(f"Actual AI     :    {cm[1][0]:<12}    {cm[1][1]:<12}")
     print("==================================================")
 
 if __name__ == "__main__":
