@@ -28,7 +28,7 @@ class ForensicDataset(datasets.ImageFolder):
         explicit_label = 1.0 if any(k in folder for k in ['ai', 'fake', 'synthetic', 'manipulated', 'deepfake']) else 0.0
         return sample, explicit_label
 
-def train_model(data_dir, epochs=15, batch_size=32, lr=0.001):
+def train_model(data_dir, epochs=15, batch_size=16, lr=0.001):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("==================================================")
     print(f"[*] Training DeepForensic AI Model using device: {device}")
@@ -39,12 +39,10 @@ def train_model(data_dir, epochs=15, batch_size=32, lr=0.001):
     train_transforms = transforms.Compose([
         transforms.Resize((224, 224)),
         transforms.RandomHorizontalFlip(),
-        transforms.RandomRotation(20),
-        transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
-        transforms.RandomResizedCrop(224, scale=(0.80, 1.0)),
+        transforms.RandomRotation(15),
+        transforms.ColorJitter(brightness=0.15, contrast=0.15),
         transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-        transforms.RandomErasing(p=0.2, scale=(0.02, 0.2))
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
     ])
 
     val_transforms = transforms.Compose([
@@ -63,8 +61,8 @@ def train_model(data_dir, epochs=15, batch_size=32, lr=0.001):
     train_dataset = ForensicDataset(train_path, transform=train_transforms)
     val_dataset = ForensicDataset(val_path, transform=val_transforms) if os.path.exists(val_path) else train_dataset
 
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=2)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=2)
+    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=0)
+    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
 
     model = AIImageClassifier().to(device)
     criterion = nn.BCELoss()
@@ -119,13 +117,13 @@ def train_model(data_dir, epochs=15, batch_size=32, lr=0.001):
                 correct_val += (preds == labels).sum().item()
                 total_val += labels.size(0)
 
-        val_acc = (correct_val / total_val) * 100.0
+        val_acc = (correct_val / total_val) * 100.0 if total_val > 0 else 100.0
         scheduler.step()
         elapsed = time.time() - start_time
 
         print(f"Epoch [{epoch:02d}/{epochs:02d}] ({elapsed:.1f}s) | "
               f"Train Loss: {epoch_loss:.4f} | Train Acc: {train_acc:.2f}% | "
-              f"Val Loss: {val_loss / total_val:.4f} | Val Acc: {val_acc:.2f}%")
+              f"Val Loss: {val_loss / max(1, total_val):.4f} | Val Acc: {val_acc:.2f}%")
 
         if val_acc >= best_acc:
             best_acc = val_acc
@@ -138,8 +136,8 @@ def train_model(data_dir, epochs=15, batch_size=32, lr=0.001):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train DeepForensic AI Model")
     parser.add_argument("--data_dir", type=str, default="./dataset", help="Path to dataset folder")
-    parser.add_argument("--epochs", type=int, default=15, help="Number of training epochs")
-    parser.add_argument("--batch_size", type=int, default=32, help="Batch size")
+    parser.add_argument("--epochs", type=int, default=8, help="Number of training epochs")
+    parser.add_argument("--batch_size", type=int, default=16, help="Batch size")
     parser.add_argument("--lr", type=float, default=0.001, help="Learning rate")
     args = parser.parse_args()
 
