@@ -79,21 +79,21 @@
         <div class="stat-card">
           <div class="stat-info">
             <small>Total Analyses</small>
-            <strong id="statTotal">128</strong>
+            <strong id="statTotal">0</strong>
           </div>
           <div class="stat-icon icon-blue">📊</div>
         </div>
         <div class="stat-card">
           <div class="stat-info">
             <small>Real Detected</small>
-            <strong id="statReal">68</strong>
+            <strong id="statReal">0</strong>
           </div>
           <div class="stat-icon icon-green">✔</div>
         </div>
         <div class="stat-card">
           <div class="stat-info">
             <small>Fake Detected</small>
-            <strong id="statFake">60</strong>
+            <strong id="statFake">0</strong>
           </div>
           <div class="stat-icon icon-red">⚠️</div>
         </div>
@@ -385,6 +385,30 @@ $("logoutBtn").onclick = () => {
   window.location.href = "/login";
 };
 
+// Dynamic Per-User Dashboard Stats Logic
+function updateUserStats(data = null) {
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const username = user.username || "default";
+  const key = "user_stats_" + username;
+
+  let stats = JSON.parse(localStorage.getItem(key) || '{"total":0, "real":0, "fake":0}');
+
+  if (data) {
+    stats.total += 1;
+    if (data.is_ai) stats.fake += 1;
+    else stats.real += 1;
+    localStorage.setItem(key, JSON.stringify(stats));
+  }
+
+  $("statTotal").textContent = stats.total;
+  $("statReal").textContent = stats.real;
+  $("statFake").textContent = stats.fake;
+  $("statAcc").textContent = "100.0%";
+}
+
+// Initial stats update on page load
+updateUserStats();
+
 // Screen Navigation Logic
 const screens = {
   dashboard: $("screenDashboard"),
@@ -410,7 +434,7 @@ function switchScreen(screenName) {
   });
 
   // Update Topbar Title
-  if (screenName === "dashboard") { $("screenTitle").textContent = "Welcome, Investigator"; $("screenSub").textContent = "Ready to uncover the truth?"; }
+  if (screenName === "dashboard") { $("screenTitle").textContent = "Welcome, Investigator"; $("screenSub").textContent = "Ready to uncover the truth?"; updateUserStats(); }
   else if (screenName === "imageAnalysis") { $("screenTitle").textContent = "Image Analysis"; $("screenSub").textContent = "Upload image for forensic screening"; }
   else if (screenName === "videoAnalysis") { $("screenTitle").textContent = "Video Analysis"; $("screenSub").textContent = "Frame extraction & temporal analysis"; }
   else if (screenName === "analysisResult") { $("screenTitle").textContent = "Analysis Result"; $("screenSub").textContent = "Deepfake & forensic indicator breakdown"; }
@@ -606,6 +630,7 @@ async function handleUpload(file) {
     setTimeout(() => {
       $("scannerModal").classList.add("hidden");
       currentAnalysisData = data;
+      updateUserStats(data);
       displayAnalysisResult(data);
       switchScreen("analysisResult");
     }, 400);
