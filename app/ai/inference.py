@@ -161,10 +161,9 @@ def analyze_image(path, spectrum_out_path=None):
     elif swap_score >= 40.0:
         # High confidence Face Swap / Deepfake detected
         final_score = max(dl_score, swap_score)
-    elif dl_score >= 50.0:
-        final_score = dl_score
-    elif dl_score <= 20.0:
-        final_score = dl_score
+    elif fft_score >= 45.0 or ela_score >= 45.0:
+        # High confidence synthetic spectral or ELA re-compression signature
+        final_score = max(dl_score, 78.0)
     else:
         # Standard balanced ensemble
         final_score = (dl_score * 0.70) + (fft_score * 0.15) + (ela_score * 0.15)
